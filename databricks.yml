@@ -1,0 +1,27 @@
+# Databricks Asset Bundle: infrastructure-as-code for the whole pipeline.
+#   databricks bundle validate
+#   databricks bundle deploy -t dev
+#   databricks bundle run retail_lakehouse_job -t dev
+bundle:
+  name: retail_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog to write into
+    default: workspace
+
+targets:
+  dev:
+    mode: development        # prefixes resources with [dev <you>] and pauses schedules
+    default: true
+    workspace:
+      host: https://dbc-4fb47002-30a2.cloud.databricks.com
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-4fb47002-30a2.cloud.databricks.com
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

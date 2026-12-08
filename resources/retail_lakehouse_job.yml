@@ -1,0 +1,50 @@
+resources:
+  jobs:
+    retail_lakehouse_job:
+      name: retail_lakehouse_pipeline
+      description: Generate a batch of raw data, then bronze -> silver -> gold -> data quality gate.
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # daily 06:00
+        timezone_id: Asia/Kolkata
+        pause_status: PAUSED
+
+      email_notifications:
+        on_failure: []          # add your email here
+
+      # No cluster config => tasks run on serverless compute (works on Databricks Free Edition)
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../src/00_setup.py
+
+        - task_key: generate_raw_data
+          depends_on: [{task_key: setup}]
+          notebook_task:
+            notebook_path: ../src/01_generate_data.py
+
+        - task_key: bronze_ingest
+          depends_on: [{task_key: generate_raw_data}]
+          notebook_task:
+            notebook_path: ../src/02_bronze_ingest.py
+
+        - task_key: silver_transform
+          depends_on: [{task_key: bronze_ingest}]
+          max_retries: 1
+          notebook_task:
+            notebook_path: ../src/03_silver_transform.py
+
+        - task_key: gold_aggregate
+          depends_on: [{task_key: silver_transform}]
+          notebook_task:
+            notebook_path: ../src/04_gold_aggregate.py
+
+        - task_key: data_quality_gate
+          depends_on: [{task_key: gold_aggregate}]
+          notebook_task:
+            notebook_path: ../src/05_data_quality.py
