@@ -46,7 +46,7 @@ def ingest(entity: str, fmt: str, options: dict):
     )
     query.awaitTermination()
     progress = query.lastProgress or {}
-    print(f"{target}: {progress.get('numInputRows', 0)} new rows")
+    print(f"{target}: {progress.get('numInputRows') or 0} new rows")
 
 
 for entity, (fmt, opts) in SOURCES.items():

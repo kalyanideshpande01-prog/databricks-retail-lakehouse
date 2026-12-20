@@ -176,7 +176,7 @@ def run(entity: str, handler):
          .trigger(availableNow=True)
          .start())
     q.awaitTermination()
-    print(f"silver {entity}: processed {sum(p['numInputRows'] for p in q.recentProgress)} bronze rows")
+    print(f"silver {entity}: processed {sum((p.get('numInputRows') or 0) for p in q.recentProgress)} bronze rows")
 
 
 run("customers", upsert_customers)
