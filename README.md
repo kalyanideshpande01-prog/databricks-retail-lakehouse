@@ -52,6 +52,10 @@ Orchestrated as one **Databricks Job** (defined in [`resources/retail_lakehouse_
 
 `setup → generate_raw_data → bronze_ingest → silver_transform → gold_aggregate → data_quality_gate`
 
+A full run on serverless compute (Databricks Free Edition) takes about 3 minutes:
+
+![Job run timeline](docs/images/job_run_timeline.png)
+
 ## What this project demonstrates
 
 | Skill | Where |
